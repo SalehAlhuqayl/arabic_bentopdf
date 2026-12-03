@@ -63,6 +63,7 @@ describe('getLanguageFromUrl', () => {
 
   it('should return exact match from navigator.languages', () => {
     window.location.pathname = '/';
+    vi.stubEnv('VITE_DEFAULT_LANGUAGE', '');
     Object.defineProperty(window.navigator, 'languages', {
       value: ['zh-TW', 'en-US', 'en'],
       configurable: true,
@@ -72,6 +73,7 @@ describe('getLanguageFromUrl', () => {
 
   it('should return primary language match from navigator.languages', () => {
     window.location.pathname = '/';
+    vi.stubEnv('VITE_DEFAULT_LANGUAGE', '');
     // 'de-AT' is not in supportedLanguages, but we should match its primary 'de'
     Object.defineProperty(window.navigator, 'languages', {
       value: ['de-AT', 'en-US', 'en'],
@@ -82,6 +84,7 @@ describe('getLanguageFromUrl', () => {
 
   it('should return first matched language from navigator.languages', () => {
     window.location.pathname = '/';
+    vi.stubEnv('VITE_DEFAULT_LANGUAGE', '');
     Object.defineProperty(window.navigator, 'languages', {
       value: ['fr-CA', 'de-DE', 'en'],
       configurable: true,
@@ -91,6 +94,7 @@ describe('getLanguageFromUrl', () => {
 
   it('should ignore unsupported languages in navigator.languages', () => {
     window.location.pathname = '/';
+    vi.stubEnv('VITE_DEFAULT_LANGUAGE', '');
     Object.defineProperty(window.navigator, 'languages', {
       value: ['xx-XX', 'es-ES'],
       configurable: true,
@@ -108,14 +112,14 @@ describe('getLanguageFromUrl', () => {
     expect(getLanguageFromUrl()).toBe('vi');
   });
 
-  it('should fallback to en if everything else fails', () => {
+  it('should fallback to ar if everything else fails', () => {
     window.location.pathname = '/';
     Object.defineProperty(window.navigator, 'languages', {
       value: [],
       configurable: true,
     });
     vi.stubEnv('VITE_DEFAULT_LANGUAGE', '');
-    expect(getLanguageFromUrl()).toBe('en');
+    expect(getLanguageFromUrl()).toBe('ar');
   });
 
   it('should handle missing navigator object gracefully', () => {

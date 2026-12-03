@@ -1,93 +1,6 @@
 // This file centralizes the definition of all available tools, organized by category.
 const baseCategories = [
   {
-    name: 'Popular Tools',
-    tools: [
-      {
-        href: import.meta.env.BASE_URL + 'edit-pdf-text.html',
-        name: 'Edit PDF Text',
-        icon: 'ph-cursor-text',
-        subtitle:
-          'Click any paragraph and edit it in place with live reflow, fonts, and styling.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'pdf-workflow.html',
-        name: 'PDF Workflow Builder',
-        icon: 'ph-tree-structure',
-        subtitle:
-          'Build custom PDF processing pipelines with a visual node editor.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'pdf-multi-tool.html',
-        name: 'PDF Multi Tool',
-        icon: 'ph-pencil-ruler',
-        subtitle:
-          'Merge, Split, Organize, Delete, Rotate, Add Blank Pages, Extract and Duplicate in a unified interface.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'merge-pdf.html',
-        name: 'Merge PDF',
-        icon: 'ph-browsers',
-        subtitle: 'Combine multiple PDFs into one file. Preserves Bookmarks.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'split-pdf.html',
-        name: 'Split PDF',
-        icon: 'ph-scissors',
-        subtitle: 'Extract a range of pages into a new PDF.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'compress-pdf.html',
-        name: 'Compress PDF',
-        icon: 'ph-lightning',
-        subtitle: 'Reduce the file size of your PDF.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'edit-pdf.html',
-        name: 'PDF Editor',
-        icon: 'ph-pencil-simple',
-        subtitle:
-          'Annotate, highlight, redact, comment, add shapes/images, search, and view PDFs.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'jpg-to-pdf.html',
-        name: 'JPG to PDF',
-        icon: 'ph-file-jpg',
-        subtitle: 'Create a PDF from one or more JPG images.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'sign-pdf.html',
-        name: 'Sign PDF',
-        icon: 'ph-pen-nib',
-        subtitle: 'Draw, type, or upload your signature.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'crop-pdf.html',
-        name: 'Crop PDF',
-        icon: 'ph-crop',
-        subtitle: 'Trim the margins of every page in your PDF.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'extract-pages.html',
-        name: 'Extract Pages',
-        icon: 'ph-squares-four',
-        subtitle: 'Save a selection of pages as new files.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'organize-pdf.html',
-        name: 'Duplicate & Organize',
-        icon: 'ph-files',
-        subtitle: 'Duplicate, reorder, and delete pages.',
-      },
-      {
-        href: import.meta.env.BASE_URL + 'delete-pages.html',
-        name: 'Delete Pages',
-        icon: 'ph-trash',
-        subtitle: 'Remove specific pages from your document.',
-      },
-    ],
-  },
-  {
     name: 'Edit & Annotate',
     tools: [
       {
@@ -842,10 +755,42 @@ const getToolIdFromHref = (href: string): string => {
   return match?.[1] ?? href;
 };
 
-export const categories = baseCategories.map((category) => ({
+const toolCategories = baseCategories.map((category) => ({
   ...category,
   tools: category.tools.map((tool) => ({
     ...tool,
     id: getToolIdFromHref(tool.href),
   })),
 }));
+
+// Popular tools reference existing entries by id (no duplicated definitions).
+export const POPULAR_TOOL_IDS = [
+  'image-to-pdf',
+  'pdf-to-jpg',
+  'merge-pdf',
+  'compress-pdf',
+  'split-pdf',
+  'crop-pdf',
+  'word-to-pdf',
+  'pdf-to-docx',
+  'sign-pdf',
+  'ocr-pdf',
+];
+
+export const findToolById = (id: string) => {
+  for (const category of toolCategories) {
+    const tool = category.tools.find((t) => t.id === id);
+    if (tool) return tool;
+  }
+  return undefined;
+};
+
+export const categories = [
+  {
+    name: 'Popular Tools',
+    tools: POPULAR_TOOL_IDS.map(findToolById).filter(
+      (tool): tool is NonNullable<typeof tool> => tool !== undefined
+    ),
+  },
+  ...toolCategories,
+];

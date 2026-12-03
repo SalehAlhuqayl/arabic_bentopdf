@@ -1,5 +1,7 @@
 {
   "categories": {
+    "yourFrequent": "الأكثر استخدامًا لديك",
+    "clearHistory": "مسح",
     "popularTools": "الأدوات الشائعة",
     "editAnnotate": "تعديل وتعليق",
     "convertToPdf": "تحويل إلى PDF",

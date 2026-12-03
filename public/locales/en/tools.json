@@ -1,5 +1,7 @@
 {
   "categories": {
+    "yourFrequent": "Your Frequent",
+    "clearHistory": "Clear",
     "popularTools": "Popular Tools",
     "editAnnotate": "Edit & Annotate",
     "convertToPdf": "Convert to PDF",

@@ -1,6 +1,6 @@
 import './utils/map-upsert-polyfill.js';
 import './utils/setup-pdf-worker.js';
-import { categories } from './config/tools.js';
+import { categories, findToolById } from './config/tools.js';
 import { dom, switchView, hideAlert } from './ui.js';
 import { ShortcutsManager } from './logic/shortcuts.js';
 import { createIcons, icons } from 'lucide';
@@ -29,6 +29,12 @@ import {
   setStoredItem,
   removeStoredItem,
 } from './utils/safe-storage.js';
+import {
+  getToolUsage,
+  getTopTools,
+  recordToolUsage,
+  clearToolUsage,
+} from './utils/tool-usage.js';
 declare const __BRAND_NAME__: string;
 
 const init = async () => {
@@ -54,6 +60,12 @@ const init = async () => {
       </div>
     `;
     return;
+  }
+
+  // Count visits to tool pages locally (covers grid, search and direct visits).
+  const pageId = window.location.pathname.match(/([^/]+?)(?:\.html)?\/?$/)?.[1];
+  if (pageId && findToolById(pageId) && !isToolDisabled(pageId)) {
+    recordToolUsage(pageId);
   }
 
   if (__SIMPLE_MODE__) {
@@ -158,6 +170,7 @@ const init = async () => {
   }
 
   const categoryTranslationKeys: Record<string, string> = {
+    'Your Frequent': 'tools:categories.yourFrequent',
     'Popular Tools': 'tools:categories.popularTools',
     'Edit & Annotate': 'tools:categories.editAnnotate',
     'Convert to PDF': 'tools:categories.convertToPdf',
@@ -312,6 +325,24 @@ const init = async () => {
       }))
       .filter((category) => category.tools.length > 0);
 
+    const usage = getToolUsage();
+    const frequentTools = getTopTools(
+      Object.fromEntries(
+        Object.entries(usage).filter(
+          ([id]) => findToolById(id) && !isToolDisabled(id)
+        )
+      )
+    )
+      .map(findToolById)
+      .filter((tool): tool is NonNullable<typeof tool> => tool !== undefined);
+
+    if (frequentTools.length > 0) {
+      filteredCategories.unshift({
+        name: 'Your Frequent',
+        tools: frequentTools,
+      });
+    }
+
     filteredCategories.forEach((category) => {
       const categoryGroup = document.createElement('div');
       categoryGroup.className = 'category-group col-span-full';
@@ -413,7 +444,22 @@ const init = async () => {
         toolsContainer.appendChild(toolCard);
       });
 
-      categoryGroup.append(header, toolsContainer);
+      if (category.name === 'Your Frequent') {
+        const headerRow = document.createElement('div');
+        headerRow.className = 'category-header-row';
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'category-clear';
+        clearBtn.textContent = t('tools:categories.clearHistory') || 'Clear';
+        clearBtn.addEventListener('click', () => {
+          clearToolUsage();
+          categoryGroup.remove();
+        });
+        headerRow.append(header, clearBtn);
+        categoryGroup.append(headerRow, toolsContainer);
+      } else {
+        categoryGroup.append(header, toolsContainer);
+      }
       dom.toolGrid.appendChild(categoryGroup);
 
       if (!isCollapsed) {
@@ -423,7 +469,8 @@ const init = async () => {
     });
 
     const searchBar = document.getElementById('search-bar');
-    const categoryGroups = dom.toolGrid.querySelectorAll('.category-group');
+    const getCategoryGroups = () =>
+      dom.toolGrid.querySelectorAll('.category-group');
 
     const searchResultsContainer = document.createElement('div');
     searchResultsContainer.id = 'search-results';
@@ -434,6 +481,7 @@ const init = async () => {
     searchBar.addEventListener('input', () => {
       // @ts-expect-error TS(2339) FIXME: Property 'value' does not exist on type 'HTMLEleme... Remove this comment to see the full error message
       const searchTerm = searchBar.value.toLowerCase().trim();
+      const categoryGroups = getCategoryGroups();
 
       if (!searchTerm) {
         searchResultsContainer.classList.add('hidden');
